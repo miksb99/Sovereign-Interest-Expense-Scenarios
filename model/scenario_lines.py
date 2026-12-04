@@ -52,11 +52,11 @@ CC = ["US", "FR", "IT", "UK", "CN", "AU", "CA", "DE", "DK"]
 NAME = {"US": "United States", "CA": "Canada", "UK": "United Kingdom", "DE": "Germany", "FR": "France", "IT": "Italy",
         "CN": "China", "DK": "Denmark", "AU": "Australia"}
 CASES = rs.CASES
-COL = {"bull": "#1baf7a", "base": "#2a78d6", "bear": "#eb6834", "repression": "#8e5bd0", "monetary": "#c48a1a"}
+COL = {"bull": "#1baf7a", "base": "#2a78d6", "bear": "#eb6834", "repression": "#8e5bd0", "monetary": "#c48a1a", "coordinated": "#0e9aa7"}
 INK, INK2, GRID, GRAY2 = "#0b0b0b", "#52514e", "#e8e7e3", "#8a8984"
 GROWTH, DEFICIT = rs.CASE_GROWTH, rs.CASE_DEFICIT
 SHORT = {"bull": "Bull (AI boom)", "base": "Base (market)", "bear": "Bear (higher for longer)", "repression": "Repression (capped curve)",
-         "monetary": "Monetary dominance (US only)"}
+         "monetary": "Monetary dominance (US only)", "coordinated": "Coordinated consolidation (US only)"}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK2, "xtick.color": INK2,
                      "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
                      "grid.linewidth": 0.6, "axes.axisbelow": True, "legend.frameon": False, "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight"})
@@ -223,11 +223,11 @@ def main() -> None:
         ax.set_ylabel("per cent of GDP (dots)  |  nominal GDP growth, % a year (bars)")
         ax.grid(axis="x", visible=False)
         bar_h = [Patch(facecolor=COL[case], alpha=0.55, label=SHORT[case]) for case in stack_order]
-        dot_h = [plt.Line2D([], [], marker="o", ls="", color=COL[case], markersize=8, label=SHORT[case]) for case in CASES + ["monetary"]]
+        dot_h = [plt.Line2D([], [], marker="o", ls="", color=COL[case], markersize=8, label=SHORT[case]) for case in CASES + ["monetary", "coordinated"]]
         leg1 = ax.legend(handles=bar_h, title="Bars: nominal GDP growth assumed, % a year", ncol=4, fontsize=8, title_fontsize=8.5,
                          loc="upper center", bbox_to_anchor=(0.5, -0.08), alignment="left")
         ax.add_artist(leg1)
-        ax.legend(handles=dot_h, title=f"Dots: interest expense / GDP in {year}, sovereign plus tier 1", ncol=4, fontsize=8, title_fontsize=8.5,
+        ax.legend(handles=dot_h, title=f"Dots: interest expense / GDP in {year}, sovereign plus tier 1", ncol=3, fontsize=8, title_fontsize=8.5,
                   loc="upper center", bbox_to_anchor=(0.5, -0.17), alignment="left")
         ax.set_title(f"How interest expense over GDP can develop by {year}", loc="left", fontsize=11.5, color=INK)
         pth = FIG / "range_2036.png"; fig.savefig(pth, facecolor="white"); plt.close(fig); return pth
@@ -515,19 +515,19 @@ def main() -> None:
                 img(range_png, W, max_h=H - 6.0 * cm)]
 
     def chart_us_compare():
-        """United States: every joint case's path, with repression and monetary dominance drawn heavier."""
+        """United States: every joint case's path, with repression, monetary dominance and coordinated consolidation drawn heavier."""
         fig, ax = plt.subplots(figsize=(10.5, 5.2))
         yrs = list(range(2026, 2037))
         for case in rs.cases_for("US"):
             path = [val("US", case, y) for y in yrs]
-            heavy = case in ("repression", "monetary")
+            heavy = case in ("repression", "monetary", "coordinated")
             ax.plot(yrs, path, color=COL[case], lw=3.0 if heavy else 1.6, alpha=1.0 if heavy else 0.7, label=SHORT[case])
             ax.text(2036.1, path[-1], f" {path[-1]:.1f}", fontsize=8, va="center", color=INK)
         ax.axvspan(2026, 2030, color="#f1f0ec", zorder=0)
-        ax.text(2026.15, ax.get_ylim()[1] * 0.995, "2027–30: Fed tight (monetary dominance) or capped (repression)", ha="left", va="top", fontsize=8, color=INK2)
+        ax.text(2026.15, ax.get_ylim()[1] * 0.995, "2027–30: Fed tight (monetary dominance), capped (repression) or easing into the consolidation (coordinated)", ha="left", va="top", fontsize=8, color=INK2)
         ax.set_xlim(2026, 2037); ax.set_xticks([2026, 2028, 2030, 2032, 2034, 2036]); ax.set_ylabel("interest expense, % of GDP"); ax.grid(axis="x", visible=False)
-        ax.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=5)
-        ax.set_title("United States: financial repression against monetary dominance (the 1979–98 template), interest / GDP 2026–2036", loc="left", fontsize=10.5, color=INK)
+        ax.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
+        ax.set_title("United States: repression, monetary dominance (the 1979–98 template) and coordinated consolidation (the 1990s template), interest / GDP 2026–2036", loc="left", fontsize=10.5, color=INK)
         pth = FIG / "us_compare.png"; fig.savefig(pth, facecolor="white"); plt.close(fig); return pth
     us_png = chart_us_compare()
 
@@ -537,7 +537,7 @@ def main() -> None:
                 return f"{n:.1f} ({re_:.1f} {'+' if inf >= 0 else '−'} {abs(inf):.1f})"
             a_ = one(r["nominal_gdp_growth_pct"], r["real_growth_pct"], r["inflation_pct"]); b_ = one(r["nominal_gdp_growth_2036"], r["real_growth_2036"], r["inflation_2036"])
             return a_ if abs(r["nominal_gdp_growth_pct"] - r["nominal_gdp_growth_2036"]) < 0.05 else f"{a_} → {b_}"
-        cols = ["bull", "base", "bear", "repression", "monetary"]
+        cols = ["bull", "base", "bear", "repression", "monetary", "coordinated"]
         data = [["United States", "2026", "2030", "2036", "Peak", "Avg cost 2030 → 2036", "Debt / GDP 2036", "Growth 2027–36 (real + infl.)", "Primary balance 2030 → 2036"]]
         for case in cols:
             r = ass.filter((pl.col("country") == "US") & (pl.col("case") == case)).row(0, named=True)
@@ -545,15 +545,17 @@ def main() -> None:
             data.append([SHORT[case], f"{path[0]:.2f}%", f"{val('US', case, 2030):.2f}%", f"{path[-1]:.2f}%", f"{path[pk]:.2f}% ({yrs[pk]})",
                          f"{val('US', case, 2030, 'sovereign_avg_cost'):.2f} → {val('US', case, 2036, 'sovereign_avg_cost'):.2f}", f"{val('US', case, 2036, 'sovereign_debt_pct_gdp'):.0f}%",
                          fmt_growth(r), f"{r['primary_deficit_2030']:+.1f} → {r['primary_deficit_2036']:+.1f}"])
-        return [Paragraph("United States: financial repression against monetary dominance", H1),
-                Paragraph("Two ways out of the same arithmetic. <b>Repression</b> caps the front end below inflation for the decade (1-year 1.9%, 2-year 2.2% from 2028) "
+        return [Paragraph("United States: repression, monetary dominance and coordinated consolidation", H1),
+                Paragraph("Three ways out of the same arithmetic. <b>Repression</b> caps the front end below inflation for the decade (1-year 1.9%, 2-year 2.2% from 2028) "
                           "while the long end sits at the bear's levels because the Fed cannot hold it, runs inflation a point higher, takes the primary balance to zero by "
                           "2030 and shifts issuance to bills. <b>Monetary dominance</b> is the Volcker template: the Fed holds policy restrictive with a flat curve "
                           "(1-year 5.6%, 10-year 5.6%, 30-year 5.9% from 2028) until inflation is beaten by 2030, a disinflation recession widens the deficit by 1.5 pt of GDP "
                           "first, then credibility lets yields fall to a terminal curve by 2032 (2.5 / 2.7 / 3.5 / 3.9) and the budget is reversed to a 1% surplus by 2036. "
                           "The 1980s version worked from a debt ratio half today's; on twice the stock the same four restrictive years cost far more interest before the "
-                          "relief arrives.", P),
-                img(us_png, W, max_h=H - 10.5 * cm),
+                          "relief arrives. <b>Coordinated consolidation</b> is the 1990s template: Congress closes the primary deficit on the same schedule as the "
+                          "repression case (zero by 2030) and the Fed eases into the fiscal drag, the curve gliding to the same terminal levels as monetary dominance "
+                          "(2.5 / 2.7 / 3.5 / 3.9) by 2030 with inflation back at 2%; real rates stay positive, so bondholders are not taxed, and issuance stays as it is.", P),
+                img(us_png, W, max_h=H - 11.0 * cm),
                 tbl(data, [3.9 * cm, 1.5 * cm, 1.5 * cm, 1.5 * cm, 2.4 * cm, 3.2 * cm, 2.2 * cm, 5.6 * cm, 3.6 * cm], size=7.4)]
 
     story += then_page() + [PageBreak()] + range_page() + [PageBreak()] + us_page() + [PageBreak(),
@@ -643,6 +645,11 @@ def main() -> None:
                       "zero by 2030 and is held there, and the Treasury leans on the capped front end, with bills rising to 80% of gross issuance from about 65%. Bondholders pay: a 10-year "
                       "near 3.3% against 3.5–4% inflation.",
     }
+    BIO["coordinated"] = ("United States only, the 1990s template (1990–98). Congress closes the primary deficit on the same schedule as the repression case, zero by 2030 "
+                          "and held, and the Fed eases as the fiscal drag arrives: every tenor glides from its market forward to the monetary-dominance terminal curve "
+                          "(1-year 2.5%, 2-year 2.7%, 10-year 3.5%, 30-year 3.9%) by 2030 and holds it. Inflation is back at 2% by 2030 (−0.5 pt during the consolidation, "
+                          "−1.0 pt after) and real growth runs 0.5 pt below base while the budget closes, then returns to base. Real rates stay positive, so there is no "
+                          "repression tax on bondholders, and there is no restrictive squeeze: the case isolates what fiscal adjustment plus accommodation does on today's stock.")
     SECTOR = {"CA": "provinces", "AU": "states", "CN": "local govt + LGFV", "DE": "Länder", "FR": "CADES, Unédic, ACOSS", "IT": "CDP, FS"}
     H2 = ParagraphStyle("H2", parent=H1, fontSize=12.5, spaceBefore=2, spaceAfter=4)
     PB = ParagraphStyle("PB", parent=P, fontSize=8.6, leading=11.5)
@@ -669,7 +676,7 @@ def main() -> None:
                          "balance) so sub-national borrowing is counted once. The curve is the new-issue rate at 1, 10 and 30 years in 2028 and in 2036; every other tenor "
                          "moves with the nearest set points. Tier 1 is summarised across the fiscal blocks: stock as % of GDP, stock growth in the first year, "
                          "debt-weighted WAM and spread over the sovereign curve (an arrow marks a change over the horizon). * = ECB-bloc case, not a national choice.", P)]
-        for case in CASES + ["monetary"]:
+        for case in CASES + ["monetary", "coordinated"]:
             out += ([PageBreak()] if case != CASES[0] else []) + [Paragraph(rs.CASE_LABEL[case], H2), Paragraph(BIO[case], PB)]
             data = [["Country", "Growth, %/yr\nnominal (real + inflation)", "Primary balance, % GDP\n2027 / 2030 / 2036", "Curve 2028\n1Y / 10Y / 30Y", "Curve 2036\n1Y / 10Y / 30Y", "Tier 1 (fiscal blocks)"]]
             for cc in CC:

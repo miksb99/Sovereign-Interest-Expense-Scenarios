@@ -39,7 +39,7 @@ Nine countries run on October 2026 Bloomberg security-level inputs (2016 inputs 
 
 ### 1.2 Country readings
 
-**United States.** A two-part bet: that an AI boom delivers real growth and disinflation, and that Congress banks the proceeds. After the boom years, the disinflation slightly outweighs the real growth (nominal growth 0.5 pt below base from 2031), so the surplus does the work: the bill falls to 2.3% of GDP by 2036 only because the primary balance turns to surplus by 2030. If the boom disappoints, the base case is 5.9% and the bear, real growth falling with inflation unchanged, is 8.0%. Repression gets to 2.5%, but only with a zero primary balance and the Treasury leaning on the capped front end with bills at 80% of issuance, because the Fed can hold the front end and not the long end: the 10- and 30-year sit where the bear puts them and the curve steepens. It is paid by bondholders. The alternative is **monetary dominance**, a fifth US-only case built on the 1979–98 template: the Fed holds policy restrictive until inflation is beaten by 2030, the deficit widens through the disinflation recession, then credibility lets yields fall and the budget is reversed to surplus. It works, but on twice the 1980s debt ratio it is slow and expensive: the bill peaks at 5.5% of GDP in 2030 and is still 4.2% in 2036, against 2.5% under repression, because four years of 5.6% rates on a stock that reprices within three years cost more than the later surplus can claw back by 2036. The US has the fastest-repricing stock in the sample and the only front-end-driven bill, so fiscal pressure lands on the policy rate.
+**United States.** A two-part bet: that an AI boom delivers real growth and disinflation, and that Congress banks the proceeds. After the boom years, the disinflation slightly outweighs the real growth (nominal growth 0.5 pt below base from 2031), so the surplus does the work: the bill falls to 2.3% of GDP by 2036 only because the primary balance turns to surplus by 2030. If the boom disappoints, the base case is 5.9% and the bear, real growth falling with inflation unchanged, is 8.0%. Repression gets to 2.5%, but only with a zero primary balance and the Treasury leaning on the capped front end with bills at 80% of issuance, because the Fed can hold the front end and not the long end: the 10- and 30-year sit where the bear puts them and the curve steepens. It is paid by bondholders. The alternative is **monetary dominance**, a fifth US-only case built on the 1979–98 template: the Fed holds policy restrictive until inflation is beaten by 2030, the deficit widens through the disinflation recession, then credibility lets yields fall and the budget is reversed to surplus. It works, but on twice the 1980s debt ratio it is slow and expensive: the bill peaks at 5.5% of GDP in 2030 and is still 4.2% in 2036, against 2.5% under repression, because four years of 5.6% rates on a stock that reprices within three years cost more than the later surplus can claw back by 2036. A sixth US-only case, **coordinated consolidation** (the 1990s template), runs the repression case's budget (primary balance zero by 2030) with the Fed easing into the fiscal drag instead of capping: the bill ends 2036 at 2.8% with debt at 90% of GDP, against 2.5% and 74% under repression. The difference is who pays: repression takes about 6.8% of GDP from bondholders over 2027–36 through negative real returns (the Reinhart–Sbrancia liquidation effect) and saves about 5 points of GDP of cumulative interest relative to coordination, so it is a transfer more than a saving (`outputs/2026/US_REGIME_FISCAL.csv`). The US has the fastest-repricing stock in the sample and the only front-end-driven bill, so fiscal pressure lands on the policy rate.
 
 **China.** Already running a partial financial repression: rates are capped by forcing captive savers to hold government and local paper, while a general-government deficit of 7–8% of GDP keeps nominal growth up. The cap has worked on price (average rate 3.9% → 3.3% since 2022) but not on quantity, so the bill has stayed flat at 3.7% rather than falling and savers are subsidising local government indefinitely. The bear case is the cap failing; administered regimes rarely fail smoothly. Because LGFV bonds and loans are included, these figures run far above the official measure.
 
@@ -92,15 +92,26 @@ The rise since 2022 is almost entirely price, not quantity: debt ratios barely m
 | Germany | 1.1 | 0.9 | 2.3 | 3.3 | 1.2 † |
 | Denmark | 0.3 | 0.0 | 0.3 | 0.6 | 0.2 |
 
-† ECB-bloc case: for euro members repression is a decision taken in Frankfurt, not a national option.
-
-† ECB-bloc case: for euro members repression is decided in Frankfurt, not nationally. The United States also runs a fifth, US-only case, **monetary dominance** (4.2% in 2036; see below).
+† ECB-bloc case: for euro members repression is decided in Frankfurt, not nationally. The United States also runs two US-only cases, **monetary dominance** (4.2% in 2036) and **coordinated consolidation** (2.8%); see below.
 
 On market pricing the US goes from 3.3% to 5.9% and France from 2.3% to 6.6%, mechanically: 2010s coupons reprice to today's curve while 3–5% primary deficits add debt. The bear is 8.0% and 8.6%. Repression is the one case that holds or lowers the ratio everywhere: for the US it reaches 2.5% because the balance goes to zero and issuance shifts to the capped front end while the long end stays at bear levels, and for Italy and France it is the best or equal-best cell; it is paid for by a decade of negative real returns to bondholders. The UK, Canada, Australia, Germany and Denmark are manageable in every case.
 
-![United States: repression against monetary dominance](outputs/figures/us_compare.png)
+![United States: repression, monetary dominance and coordinated consolidation](outputs/figures/us_compare.png)
 
-*United States only: the Volcker template (restrictive policy and a flat curve through 2030, a disinflation recession that widens the deficit, then falling yields and a surplus) against financial repression. Monetary dominance peaks at 5.5% in 2030 and ends 2036 at 4.2%; repression ends at 2.5%. The 1980s version started from half today's debt ratio.*
+*United States only: the Volcker template (restrictive policy and a flat curve through 2030, a disinflation recession that widens the deficit, then falling yields and a surplus) and the 1990s template (the budget closes by 2030 and the Fed eases into it) against financial repression. Monetary dominance peaks at 5.5% in 2030 and ends 2036 at 4.2%; coordinated consolidation ends at 2.8%; repression at 2.5%. The 1980s version started from half today's debt ratio.*
+
+**The rate regime and the budget, separated (United States).** The repression case carries a large fiscal adjustment, so `model/us_regime_fiscal.py` runs the US stock through each regime with the deficit held and with the balance at zero by 2030. The regime sets the interest bill; the budget sets the debt ratio; and only repression pays for its result with a negative real return to bondholders.
+
+| Rate regime, budget | Interest / GDP 2036 | Debt / GDP 2036 | Cum. interest 2027–36, % GDP | Real return on the stock, avg pp | Transfer from bondholders 2027–36, % GDP |
+|---|---|---|---|---|---|
+| Market forwards, deficit held (base) | 5.9 | 131 | 48 | +1.4 | 0 |
+| Market forwards, balance zero by 2030 | 4.1 | 89 | 40 | +1.4 | 0 |
+| Repression, deficit held | 3.5 | 112 | 31 | −0.9 | 8.7 |
+| Repression, balance zero by 2030 | 2.5 | 74 | 26 | −0.8 | 6.8 |
+| Coordinated consolidation, zero by 2030 | 2.8 | 90 | 31 | +1.2 | 0 |
+| Monetary dominance | 4.2 | 125 | 46 | +2.2 | 0 |
+
+![United States: the rate regime and the budget separated](outputs/figures/us_regime_fiscal.png)
 
 ### 1.6 What the ratio is most sensitive to
 
@@ -153,6 +164,7 @@ Every number is defined relative to each country's own starting point. Full per-
 | **Bull** (AI boom, then disinflation) | 2027–30: real +1.0, inflation unchanged (nominal +1.0). From 2031: real +1.5 against inflation −1.5 for the UK, Canada, Australia (nominal back to base); real +1.5 against inflation −0.5 for euro members and Denmark (nominal +1.0); China +1.0 real throughout. **United States:** 2027–30 as above; from 2031 real +1.0 against inflation −1.5 (nominal −0.5) | Glides from today to a surplus of at least 1% of GDP by 2030 (1.5 pt better where already in surplus), then held | 2027–30 on market forwards; glides over 2031–32 to a low terminal curve (US 2.0 / 2.2 / 3.0 / 3.5 at 1, 2, 10, 30 years; France's spread over Bunds tightened to ~100 bp) and held | Middle pace; the longer WAM and tight spread phased in over 2031–32 |
 | **Bear** (inflation persists, higher for longer) | Real −1.5, inflation +1.0 (nominal −0.5). **United States:** real −1.5, inflation unchanged (nominal −1.5) | 1.5 pt of GDP worse by 2036 | No cuts: front end +25 bp over market; term premium rebuilds with the fiscal position (30-year +110 bp high-debt, +65 bp low-debt; France +50, Italy +75 bp of spread from 10 years out); reached by 2028 and held as a spread over market forwards | Fastest historical pace, shorter WAM, stressed spread |
 | **Monetary dominance** (United States only; the 1979–98 template) | 2027–30: real −1.0, inflation −0.5 (nominal 3.8%); 2031–36: real +0.7, inflation −1.5 (nominal 4.5%) | Widens 1.5 pt of GDP by 2030 to support the economy, then reversed to a 1% surplus by 2036 | Restrictive and flat: 5.6 / 5.5 / 5.6 / 5.9 at 1, 2, 10, 30 years from 2028, held as a spread over market to 2030; glides over 2031 to a terminal 2.5 / 2.7 / 3.5 / 3.9 from 2032 as credibility returns | Not applicable (no tier 1 in the US) |
+| **Coordinated consolidation** (United States only; the 1990s template) | 2027–30: real −0.5, inflation −0.5 (nominal 4.3%); 2031–36: real at base, inflation −1.0 (nominal 4.3%) | The repression case's budget: glides to zero by 2030 and is held | Every tenor glides from its market forward to 2.5 / 2.7 / 3.5 / 3.9 at 1, 2, 10, 30 years by 2030 and holds it (the monetary-dominance terminal curve, reached two years earlier and without the restrictive years) | Not applicable |
 | **Repression** (inflation 3–4%, curve capped) | Real at base, inflation +1.0 (nominal +1.0) | Held (repression substitutes for consolidation). **United States:** glides to zero by 2030 and is held there, with bills rising to 80% of gross issuance | Full easing cycle held for the decade; long end capped with the term premium near zero (10-year ≈ 1-year + 1.3); reached by 2028 and held as a level. An ECB-bloc case for Germany, France, Italy; shallower cap for Australia. **United States:** only the front end is held (1-year 1.9, 2-year 2.2); the 10- and 30-year sit at the bear's levels (5.9, 6.5), so the curve steepens | Middle pace, longer WAM, tight spread (captive banks absorb it) |
 
 **China** is handled on its own terms: growth 6 / 5 / 4 / 5% (bull / base / bear / repression); bull and repression are the yield cap holding (market forwards), base is a developed-market steepening of its administered curve (long end +0.75 to +1 pt), bear is the cap failing (parallel +1.5 pt). Its tier 1 includes LGFV bank and trust loans (~RMB 42tn), which no securities screen captures; LGFV bonds and loans retire as the swap replaces them with local-government bonds, so swapped debt is not counted twice.
@@ -191,6 +203,7 @@ Sovereign-Interest-Expense-Scenarios/
 │   ├── tier1_overlay.py       sub-sovereign blocks: growth / WAM / spread settings, consolidated paths
 │   ├── scenario_lines.py      the two decks (Scenario_Summary.pdf, Scenario_Lines.pdf) and their CSVs
 │   ├── then_vs_now.py         the 2022-against-2026 chart (imported by scenario_lines.py)
+│   ├── us_regime_fiscal.py    United States: rate regime x budget table and chart (US_REGIME_FISCAL*.csv)
 │   ├── make_report.py         Debt_Service_Report.pdf: sovereign-only lever grid, country pages, r vs g, 2016 back-test
 │   ├── make_tier1_report.py   Tier1_Overlay_Report.pdf
 │   ├── validate_us_model.py   engine-versus-workbook proof
@@ -205,13 +218,13 @@ Sovereign-Interest-Expense-Scenarios/
     ├── Scenario_Lines.pdf, Debt_Service_Report.pdf, Tier1_Overlay_Report.pdf, Interest_Then_vs_Now.pdf
     ├── figures/               every chart as PNG
     ├── 2026/                  results: ALL_interest_to_gdp, ALL_detail_paths, ALL_assumptions, SCENARIO_*, TIER1_assumptions,
-    │                          CONSOLIDATED_paths, INTEREST_THEN_VS_NOW
+    │                          CONSOLIDATED_paths, INTEREST_THEN_VS_NOW, US_REGIME_FISCAL
     └── 2016/                  back-test results
 ```
 
-**Workflow.** `run_scenarios.py` resolves each country's assumptions relative to its own inputs and runs the 27-cell lever grid plus the joint repression cell for both vintages. `tier1_overlay.py` rolls each sub-sovereign block forward under the joint cases and re-runs the sovereign on a central-only balance. `scenario_lines.py` builds the joint bull / base / bear / repression paths (sovereign plus tier 1), the sensitivity analysis and both decks, importing the 2022 comparison from `then_vs_now.py`. The two report scripts produce the longer PDFs. Every chart is regenerated on each run, so the decks always reflect the current settings.
+**Workflow.** `run_scenarios.py` resolves each country's assumptions relative to its own inputs and runs the 27-cell lever grid plus the joint repression cell for both vintages. `tier1_overlay.py` rolls each sub-sovereign block forward under the joint cases and re-runs the sovereign on a central-only balance. `scenario_lines.py` builds the joint bull / base / bear / repression paths (sovereign plus tier 1), the sensitivity analysis and both decks, importing the 2022 comparison from `then_vs_now.py`. `us_regime_fiscal.py` re-runs the US stock through every rate regime with and without the fiscal adjustment. The two report scripts produce the longer PDFs. Every chart is regenerated on each run, so the decks always reflect the current settings.
 
-**Settings live at the top of the scripts, not in the data.** Scenario curves, growth and deficit rules are constants in `run_scenarios.py` (`CURVES_2028`, `BULL_TERMINAL`, `GROWTH_DELTA`, `BULL_SURPLUS`, China rules); tier-1 settings in `tier1_overlay.py` (`T1_CASE`, `WAM_MULT`, `COST0`, `BLOCKS`); the engine's own defaults in the USER SETTINGS block of `debt_model.py`. Input files contain data only.
+**Settings live at the top of the scripts, not in the data.** Scenario curves, growth and deficit rules are constants in `run_scenarios.py` (`CURVES_2028`, `BULL_TERMINAL`, `GROWTH_DELTA`, `BULL_SURPLUS`, the US overrides `US_GROWTH`, `US_MONETARY`, `US_COORDINATED`, China rules); tier-1 settings in `tier1_overlay.py` (`T1_CASE`, `WAM_MULT`, `COST0`, `BLOCKS`); the engine's own defaults in the USER SETTINGS block of `debt_model.py`. Input files contain data only.
 
 ---
 
@@ -227,6 +240,7 @@ Sovereign-Interest-Expense-Scenarios/
 | `outputs/2026/SCENARIO_LINES.csv` | Year-by-year path of every joint case per country: sovereign and tier-1 interest / GDP, debt / GDP, average costs. |
 | `outputs/2026/SCENARIO_ASSUMPTIONS.csv` | The resolved assumptions behind each case per country (growth, balance, curve points in 2028 and 2036, tier-1 settings). |
 | `outputs/2026/SCENARIO_SENSITIVITY.csv` | Unit sensitivities by lever and tenor. |
+| `outputs/2026/US_REGIME_FISCAL.csv`, `US_REGIME_FISCAL_paths.csv` | United States: each rate regime with the deficit held and with the balance at zero by 2030 (2036 bill, debt ratio, cumulative interest, real return on the stock, transfer from bondholders), and the yearly paths. |
 | `outputs/2026/ALL_interest_to_gdp.csv`, `ALL_detail_paths.csv`, `ALL_assumptions.csv` | The sovereign-only lever grid: one row per scenario cell, the full yearly detail, and every resolved path. |
 | `outputs/2026/TIER1_assumptions.csv`, `CONSOLIDATED_paths.csv` | Tier-1 block settings per case and the consolidated sovereign-plus-tier-1 paths. |
 | `outputs/2026/INTEREST_THEN_VS_NOW.csv` | The 2022 and 2026 figures with their sources. |

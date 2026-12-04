@@ -39,6 +39,9 @@ Every number is defined RELATIVE to the country's own starting point as read fro
   base = developed-market steepening (long end +0.75 to +1.0 pt), bear = the cap fails (parallel +1.5 pt), repression =
   the cap holds (China already runs the repression curve); deficits as elsewhere.
 
+  UNITED STATES only: two more joint cases, MONETARY DOMINANCE (the Volcker template, US_MONETARY) and COORDINATED CONSOLIDATION (the
+  1990s template, US_COORDINATED: the same zero-by-2030 budget as the US repression case with the Fed easing instead of capping).
+
   2016 vintage (back-test): the same scenarios from generic rules (see generic_levels) plus a 'realized' growth case;
   the report's back-test uses the market case only.
 
@@ -92,11 +95,26 @@ CASE_GROWTH["monetary"] = "monetary"
 CASE_DEFICIT["monetary"] = "monetary"
 US_REPRESSION_FRONT_MAX_TENOR = 2.0  # years: up to here the repression curve is the capped front end (held as a level); the 10Y and 30Y
 #                                    # take the BEAR levels (held as a spread over market), because the Fed cannot hold the long end: the curve steepens
+# ---- United States: a sixth joint case, COORDINATED CONSOLIDATION, the 1990s template (1990-98).  Congress closes the primary deficit
+# (zero by 2030, the SAME adjustment as the repression case) and the Fed eases as the fiscal drag arrives: the curve glides from today's
+# forwards to the monetary-dominance terminal curve by 2030 and holds it; inflation is back at 2% by 2030 and real growth runs 0.5 pt
+# below base while the budget closes.  Real rates stay positive (no repression tax) and there is no restrictive squeeze (no 5.6% years):
+# the case isolates what fiscal adjustment plus accommodation does on today's stock.
+US_COORDINATED = dict(
+    terminal=(2.5, 2.7, 3.5, 3.9),         # 1Y / 2Y / 10Y / 30Y, reached by 2030 along a linear glide from the market forwards and held as a level
+    terminal_by=4,                         # offset from the base year at which the glide is complete
+    growth_phase1=(-0.5, -0.5),            # (real, inflation) deltas 2027-30: consolidation drag, inflation halfway back to target
+    growth_phase2=(0.0, -1.0),             # 2031-36: real growth at base, inflation at 2%
+    deficit={4: 0.0, 10: 0.0},            # the repression case's budget: primary balance zero by 2030, held
+)
+CASE_LABEL["coordinated"] = "Coordinated consolidation (United States only): the 1990s template"
+CASE_GROWTH["coordinated"] = "coordinated"
+CASE_DEFICIT["coordinated"] = "zero"
 
 
 def cases_for(cc: str) -> list[str]:
     """The joint cases a country runs: the four shared cases, plus monetary dominance for the United States."""
-    return CASES + ["monetary"] if cc == "US" else list(CASES)
+    return CASES + ["monetary", "coordinated"] if cc == "US" else list(CASES)
 
 
 def monetary_anchors(inp: dm.ModelInputs, extra_tenors=()) -> dict:
@@ -111,6 +129,21 @@ def monetary_anchors(inp: dm.ModelInputs, extra_tenors=()) -> dict:
         lvl = term[lab] if lab in term else inp.curves.market_rate(lab, yT) + _interp(dm.parse_tenor(lab), shift_pts)
         for off in range(BULL_TERMINAL_FROM, inp.horizon + 1):
             spec[(lab, off)] = lvl
+    return spec
+
+
+def coordinated_anchors(inp: dm.ModelInputs, extra_tenors=()) -> dict:
+    """US coordinated-consolidation curve: every tenor glides linearly from its market forward to the terminal level, complete by
+    US_COORDINATED['terminal_by'], then holds that level (the Fed eases into the consolidation; no squeeze, no cap)."""
+    term = dict(zip(ANCHOR_TENORS, US_COORDINATED["terminal"])); kT = US_COORDINATED["terminal_by"]; yT = inp.base_year + kT
+    shift_pts = sorted((dm.parse_tenor(t), lv - inp.curves.market_rate(t, yT)) for t, lv in term.items())
+    spec = {}
+    for lab in _labels(inp, extra_tenors) | set(term):
+        lvl = term[lab] if lab in term else inp.curves.market_rate(lab, yT) + _interp(dm.parse_tenor(lab), shift_pts)
+        for y in inp.years:
+            off = y - inp.base_year
+            w = min(1.0, off / kT)
+            spec[(lab, off)] = (1 - w) * inp.curves.market_rate(lab, y) + w * lvl
     return spec
 
 
@@ -281,6 +314,7 @@ def curve_scenarios(inp: dm.ModelInputs, vintage: int = 2026, extra_tenors=()) -
         spec.update({k: v for k, v in level.items() if dm.parse_tenor(k[0]) <= US_REPRESSION_FRONT_MAX_TENOR})
         out[CURVE_NAME["repression"]] = spec
         out["us_monetary_dominance"] = monetary_anchors(inp, extra_tenors)
+        out["us_coordinated"] = coordinated_anchors(inp, extra_tenors)
     return out
 
 
@@ -291,6 +325,7 @@ def curve_roles(inp: dm.ModelInputs) -> dict:
     roles = {"bull": CURVE_NAME["bull"], "base": "market", "bear": CURVE_NAME["bear"], "repression": CURVE_NAME["repression"]}
     if inp.meta.get("country_code") == "US" and inp.base_year == 2026:
         roles["monetary"] = "us_monetary_dominance"
+        roles["coordinated"] = "us_coordinated"
     return roles
 
 
@@ -313,6 +348,8 @@ def settings_for(inp: dm.ModelInputs, vintage: int, extra_tenors=()) -> dict:
             growth["low"] = g_base + sum(US_GROWTH["low"])
             m1, m2 = g_base + sum(US_MONETARY["growth_phase1"]), g_base + sum(US_MONETARY["growth_phase2"])
             growth["monetary"] = {1: m1, BULL_PHASE1_END: m1, BULL_PHASE1_END + 1: m2, 10: m2}
+            c1, c2 = g_base + sum(US_COORDINATED["growth_phase1"]), g_base + sum(US_COORDINATED["growth_phase2"])
+            growth["coordinated"] = {1: c1, BULL_PHASE1_END: c1, BULL_PHASE1_END + 1: c2, 10: c2}
         if vintage != 2026:
             growth["realized"] = trend
     # 'improves' is the bull's budget: the boom's revenue harvest takes the primary balance to a surplus by BULL_SURPLUS_BY (2030) and
@@ -357,6 +394,8 @@ def growth_split(inp: dm.ModelInputs, vintage: int, growth_paths: dict) -> dict 
                 dr, di = CN_SPLIT.get(name, (g - base_nom, 0.0))
             elif cc == "US" and vintage == 2026 and name == "monetary":
                 dr, di = US_MONETARY["growth_phase2" if y - base > BULL_PHASE1_END else "growth_phase1"]
+            elif cc == "US" and vintage == 2026 and name == "coordinated":
+                dr, di = US_COORDINATED["growth_phase2" if y - base > BULL_PHASE1_END else "growth_phase1"]
             elif cc == "US" and vintage == 2026 and name in US_GROWTH:
                 dr, di = US_GROWTH["high_phase2" if (name == "high" and y - base > BULL_PHASE1_END) else name]
             elif name == "high":
@@ -373,7 +412,7 @@ def split_runs(inp: dm.ModelInputs, scen: dm.Scenarios) -> list[dm.Scenarios]:
     United States, the joint monetary-dominance cell."""
     roles = curve_roles(inp)
     cc = inp.meta.get("country_code")
-    grid = dm.Scenarios(growth={k: v for k, v in scen.growth.items() if k not in ("repression", "monetary")},
+    grid = dm.Scenarios(growth={k: v for k, v in scen.growth.items() if k not in ("repression", "monetary", "coordinated")},
                         deficit={k: v for k, v in scen.deficit.items() if k not in ("zero", "monetary")},
                         issuance={"current": scen.issuance["current"]},
                         rates={n: scen.rates[n] for n in dict.fromkeys([roles["base"], roles["bull"], roles["bear"], "market"])}, notes=scen.notes)
@@ -384,6 +423,9 @@ def split_runs(inp: dm.ModelInputs, scen: dm.Scenarios) -> list[dm.Scenarios]:
     if "monetary" in roles and "monetary" in scen.growth:
         runs.append(dm.Scenarios(growth={"monetary": scen.growth["monetary"]}, deficit={"monetary": scen.deficit["monetary"]},
                                  issuance={"current": scen.issuance["current"]}, rates={roles["monetary"]: scen.rates[roles["monetary"]]}, notes=[]))
+    if "coordinated" in roles and "coordinated" in scen.growth:
+        runs.append(dm.Scenarios(growth={"coordinated": scen.growth["coordinated"]}, deficit={"zero": scen.deficit["zero"]},
+                                 issuance={"current": scen.issuance["current"]}, rates={roles["coordinated"]: scen.rates[roles["coordinated"]]}, notes=[]))
     return runs
 
 
