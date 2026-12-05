@@ -11,7 +11,9 @@ and how much is the budget?  This script runs today's Treasury stock through eac
   budget      : primary deficit held at today's level | primary balance zero by 2030 and held | (monetary dominance only: 1.5 pt wider
                 by 2030, a 1% surplus by 2036)
 
-with the nominal-growth path that belongs to each regime (run_scenarios: base, repression, coordinated, monetary), and reports for each
+with the nominal-growth path that belongs to each regime (run_scenarios: base, repression, coordinated, monetary), plus two DECOMPOSITION
+cells that swap the inflation paths (the repression curve with the coordinated case's 2% inflation; the coordinated curve with the
+repression case's 4%) to separate the negative real rate from the shape of the curve, and reports for each
 cell the interest bill and debt ratio in 2030 and 2036, the peak, the average cost of the stock, cumulative interest over 2027-36, the
 average real return on the stock (average cost less inflation) and the Reinhart-Sbrancia 'liquidation effect': the transfer from
 bondholders in the years the average cost of the stock is below inflation (negative real rate x previous year's debt ratio), summed
@@ -36,13 +38,18 @@ OUT = ROOT / "outputs" / "2026"
 FIG = ROOT / "outputs" / "figures"
 
 REGIME_COL = {"market": "#2a78d6", "repression": "#8e5bd0", "coordinated": "#0e9aa7", "monetary": "#c48a1a"}
-COMBOS = [   # id, regime key, regime label, budget label, growth path, deficit path, issuance mix, curve role
-    ("market_held", "market", "Market forwards", "held", "base", "holds", "current", "base"),
-    ("market_zero", "market", "Market forwards", "zero", "base", "zero", "current", "base"),
-    ("repression_held", "repression", "Repression (front end capped, 80% bills)", "held", "repression", "holds", "more_bills", "repression"),
-    ("repression_zero", "repression", "Repression (front end capped, 80% bills)", "zero", "repression", "zero", "more_bills", "repression"),
-    ("coordinated_zero", "coordinated", "Coordinated consolidation (Fed eases as the budget closes)", "zero", "coordinated", "zero", "current", "coordinated"),
-    ("monetary", "monetary", "Monetary dominance (Volcker template)", "monetary", "monetary", "monetary", "current", "monetary"),
+COMBOS = [   # id, regime key, regime label, budget label, growth path, deficit path, issuance mix, curve role, drawn in the chart
+    ("market_held", "market", "Market forwards", "held", "base", "holds", "current", "base", True),
+    ("market_zero", "market", "Market forwards", "zero", "base", "zero", "current", "base", True),
+    ("repression_held", "repression", "Repression (front end capped, 80% bills)", "held", "repression", "holds", "more_bills", "repression", True),
+    ("repression_zero", "repression", "Repression (front end capped, 80% bills)", "zero", "repression", "zero", "more_bills", "repression", True),
+    ("coordinated_zero", "coordinated", "Coordinated consolidation (Fed eases as the budget closes)", "zero", "coordinated", "zero", "current", "coordinated", True),
+    ("monetary", "monetary", "Monetary dominance (Volcker template)", "monetary", "monetary", "monetary", "current", "monetary", True),
+    # decomposition cells: swap the inflation path between the two regimes, budget zero by 2030 in both.  They isolate the negative real
+    # rate from the shape of the curve: the capped curve with 2% inflation buys nothing beyond austerity, the easing curve with 4% does
+    # what repression does.  Not drawn in the chart.
+    ("repression_zero_2pct", "repression", "Repression curve and bills, inflation at 2% (decomposition)", "zero", "coordinated", "zero", "more_bills", "repression", False),
+    ("coordinated_zero_4pct", "coordinated", "Coordinated curve, inflation at 4% (decomposition)", "zero", "repression", "zero", "current", "coordinated", False),
 ]
 
 
@@ -56,7 +63,7 @@ def main() -> None:
     budget_label = {"held": f"primary deficit held at {pd0:.1f}% of GDP", "zero": "primary balance zero by 2030, held",
                     "monetary": "deficit 1.5 pt wider by 2030, 1% surplus by 2036"}
     rows, paths = [], []
-    for cid, rkey, rlab, bkey, gname, dname, mname, role in COMBOS:
+    for cid, rkey, rlab, bkey, gname, dname, mname, role, _ in COMBOS:
         mat = scen.rates[roles[role]]
         g, d, m = scen.growth[gname], scen.deficit[dname], scen.issuance[mname]
         sov = dm.project(inp, mat, g, d, m)
@@ -94,7 +101,9 @@ def main() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.0))
     yrs = [2026] + inp.years
     for (ax, col, ttl) in ((axes[0], "interest_pct_gdp", "Interest expense, % of GDP"), (axes[1], "debt_pct_gdp", "Debt held by the public, % of GDP")):
-        for cid, rkey, rlab, bkey, *_ in COMBOS:
+        for cid, rkey, rlab, bkey, *_, drawn in COMBOS:
+            if not drawn:
+                continue
             sub = long.filter(pl.col("id") == cid).sort("year")
             y0 = summ.filter(pl.col("id") == cid)[f"{'interest' if col == 'interest_pct_gdp' else 'debt'}_2026"][0]
             ys = [y0] + sub[col].to_list()
